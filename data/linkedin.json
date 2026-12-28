@@ -1,0 +1,72 @@
+{
+  "meera@acme.example": {
+    "email": "meera@acme.example",
+    "role": "Head of Sales",
+    "years_in_role": 4,
+    "focus": "distributor partnerships",
+    "summary": "Head of Sales for 4 years, focused on distributor partnerships."
+  },
+  "karthik@zoho.example": {
+    "email": "karthik@zoho.example",
+    "role": "VP Marketing",
+    "years_in_role": 6,
+    "focus": "lead generation and CRM adoption",
+    "summary": "VP Marketing for 6 years, focused on lead generation and CRM adoption."
+  },
+  "anita@freshworks.example": {
+    "email": "anita@freshworks.example",
+    "role": "Director of Partnerships",
+    "years_in_role": 3,
+    "focus": "channel growth in Europe",
+    "summary": "Director of Partnerships for 3 years, focused on channel growth in Europe."
+  },
+  "rohit@infosys.example": {
+    "email": "rohit@infosys.example",
+    "role": "Associate Vice President",
+    "years_in_role": 8,
+    "focus": "cloud transformation deals",
+    "summary": "Associate Vice President for 8 years, focused on cloud transformation deals."
+  },
+  "divya@wipro.example": {
+    "email": "divya@wipro.example",
+    "role": "Sales Excellence Lead",
+    "years_in_role": 5,
+    "focus": "improving deal conversion",
+    "summary": "Sales Excellence Lead for 5 years, focused on improving deal conversion."
+  },
+  "suresh@chargebee.example": {
+    "email": "suresh@chargebee.example",
+    "role": "Chief Revenue Officer",
+    "years_in_role": 2,
+    "focus": "usage-based pricing",
+    "summary": "Chief Revenue Officer for 2 years, focused on usage-based pricing."
+  },
+  "pooja@razorpay.example": {
+    "email": "pooja@razorpay.example",
+    "role": "Head of Enterprise Sales",
+    "years_in_role": 1,
+    "focus": "large merchant accounts",
+    "summary": "Head of Enterprise Sales for 1 years, focused on large merchant accounts."
+  },
+  "naveen@postman.example": {
+    "email": "naveen@postman.example",
+    "role": "Growth Manager",
+    "years_in_role": 3,
+    "focus": "moving free users to paid plans",
+    "summary": "Growth Manager for 3 years, focused on moving free users to paid plans."
+  },
+  "lakshmi@kissflow.example": {
+    "email": "lakshmi@kissflow.example",
+    "role": "Marketing Director",
+    "years_in_role": 5,
+    "focus": "product-led growth",
+    "summary": "Marketing Director for 5 years, focused on product-led growth."
+  },
+  "vikram@darwinbox.example": {
+    "email": "vikram@darwinbox.example",
+    "role": "VP Customer Success",
+    "years_in_role": 4,
+    "focus": "retention and reporting",
+    "summary": "VP Customer Success for 4 years, focused on retention and reporting."
+  }
+}
