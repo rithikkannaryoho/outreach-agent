@@ -1,0 +1,2 @@
+PITCH = ("BrightLeaf is an AI sales assistant that researches prospects and drafts personalised outreach for sales teams, "
+         "so reps spend their time talking to customers instead of searching the web. We would like to offer a 20-minute demo.")
