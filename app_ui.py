@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from outreach import approval
+from outreach import approval, runner
 
 crm = None
 if importlib.util.find_spec("outreach.crm") is not None:      # Task 5: importing it registers the send-and-log step
@@ -77,9 +77,20 @@ def reject(draft_id: int, body: Reject):
 
 @app.post("/api/drafts/{draft_id}/send")
 def send(draft_id: int):
+    """Sending needs an APPROVED draft: anything else is 403 Forbidden. The same rule is repeated inside the sender."""
     if crm is None:
-        raise HTTPException(404, "the CRM module (Task 5) is not installed")
-    return _call(crm.send_and_log, draft_id)
+        raise HTTPException(404, "the CRM module is not installed")
+    try:
+        out = crm.send_and_log(draft_id)
+    except approval.NotFound as e:
+        raise HTTPException(404, str(e))
+    except approval.Conflict as e:
+        raise HTTPException(403, str(e))
+    if out["status"] == "crm_unavailable":
+        raise HTTPException(503, out["message"])
+    if out["status"] == "limit_reached":
+        raise HTTPException(429, out["message"])
+    return out
 
 
 @app.get("/api/crm")
@@ -87,6 +98,11 @@ def crm_activities():
     if crm is None:
         raise HTTPException(404, "the CRM module (Task 5) is not installed")
     return crm.list_activities()
+
+@app.get("/api/report")
+def report():
+    """Bonus: runs with the number of drafts, approvals and rejections."""
+    return runner.build_report()
 
 
 PAGE = r"""<!doctype html>

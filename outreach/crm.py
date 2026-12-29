@@ -1,5 +1,4 @@
 import hashlib
-import re
 from pathlib import Path
 
 from . import approval
@@ -7,9 +6,14 @@ from .audit import log_step
 from .db import conn, now
 
 SENDER = "sales@brightleaf.example"
-DAILY_LIMIT = 20                    # bonus: maximum emails per sender per (UTC) day
+DAILY_LIMIT = 20                    # bonus from Day 4: maximum emails per sender per (UTC) day
 OUTBOX = Path(__file__).resolve().parent.parent / "outbox"
+CRM_STATE = {"down": False}         # simulated CRM outage switch (the tests flip it)
 _ready = False
+
+
+class CRMUnavailable(Exception):
+    pass
 
 
 def ensure_ready():
@@ -27,26 +31,49 @@ def ensure_ready():
 
 
 def prospect_id(email):
-    """Stable id derived from the prospect's email, so the same person always gets the same id."""
     return "P-" + hashlib.sha1(email.strip().lower().encode()).hexdigest()[:8]
 
 
-def mock_send(d, sender):
-    """The mock sender: prints the email and saves it to a file. Overwrites the same file, so a repeat is harmless."""
+def _crm_write(c, d, sender, sent_at, edited):
+    """The CRM write. When the CRM is down it raises, BEFORE anything is sent."""
+    if CRM_STATE["down"]:
+        raise CRMUnavailable("the CRM is not reachable")
+    return c.execute("INSERT INTO crm_activities (draft_id, prospect_id, to_email, email_subject, body, sent_at, run_id, sender, edited) "
+                     "VALUES (?,?,?,?,?,?,?,?,?)",
+                     (d["id"], prospect_id(d["email"]), d["email"], d["subject"], d["body"], sent_at, d["run_id"], sender, int(edited))).lastrowid
+
+
+def mock_send(draft_id, sender=None, c=None):
+    """The ONLY function that delivers an email. It re-reads the status from the database and refuses anything that is not
+    APPROVED, so no caller can bypass the rule. The file name is the idempotency key: delivering twice is impossible."""
+    sender = sender or SENDER
+    if c is None:
+        with conn() as own:
+            return mock_send(draft_id, sender, own)
+    d = c.execute("SELECT id, status, email, subject, body, run_id FROM drafts WHERE id=?", (draft_id,)).fetchone()
+    if d is None:
+        raise approval.NotFound(f"draft {draft_id} not found")
+    if d["status"] != "APPROVED":
+        raise approval.Conflict(f"draft {draft_id} is {d['status']}; the sender only sends APPROVED emails")
     OUTBOX.mkdir(parents=True, exist_ok=True)
-    path = OUTBOX / f"draft_{d['id']:04d}_{re.sub(r'\W+', '_', d['company'])}.txt"
+    key = f"draft-{draft_id}"
+    path = OUTBOX / f"{key}.txt"
+    if path.exists():
+        print(f"  [MOCK SENDER] duplicate suppressed (idempotency key {key}): already delivered")
+        return {"path": str(path), "duplicate": True, "key": key}
     path.write_text(f"From: {sender}\nTo: {d['email']}\nSubject: {d['subject']}\nRun: {d['run_id']}\n\n{d['body']}\n", encoding="utf-8")
     print(f"  [MOCK SENDER] {sender} -> {d['email']} | {d['subject']} | saved {path.name}")
-    return path
+    return {"path": str(path), "duplicate": False, "key": key}
 
 
 def send_and_log(draft_id, daily_limit=None, sender=None):
-    """Send an APPROVED email (mock) and log it in the CRM. Idempotent: calling it again creates no second row."""
+    """Send an APPROVED email (mock) and log it in the CRM, in ONE transaction. Idempotent: a repeat creates no second row.
+    Order: CRM write -> deliver -> mark SENT -> commit. If the CRM is down nothing is sent and the draft stays APPROVED."""
     ensure_ready()
     limit = DAILY_LIMIT if daily_limit is None else daily_limit
     sender = sender or SENDER
     with conn() as c:
-        c.execute("BEGIN IMMEDIATE")                              # check, send, log and SENT are ONE transaction
+        c.execute("BEGIN IMMEDIATE")
         d = c.execute("SELECT * FROM drafts WHERE id=?", (draft_id,)).fetchone()
         if d is None:
             raise approval.NotFound(f"draft {draft_id} not found")
@@ -63,16 +90,25 @@ def send_and_log(draft_id, daily_limit=None, sender=None):
                            f"({sent_today} sent today). The email stays APPROVED and can be sent later."}
             else:
                 edited = c.execute("SELECT 1 FROM decisions WHERE draft_id=? AND decision='EDITED_APPROVED'", (draft_id,)).fetchone() is not None
-                path = mock_send(d, sender)
-                sent_at = now()
-                cur = c.execute("INSERT INTO crm_activities (draft_id, prospect_id, to_email, email_subject, body, sent_at, run_id, sender, edited) "
-                                "VALUES (?,?,?,?,?,?,?,?,?)",
-                                (draft_id, prospect_id(d["email"]), d["email"], d["subject"], d["body"], sent_at, d["run_id"], sender, int(edited)))
-                approval.set_sent(c, draft_id)
-                outcome = {"status": "sent", "crm_row_id": cur.lastrowid, "sent_at": sent_at, "file": str(path), "edited": edited}
+                try:
+                    sent_at = now()
+                    crm_id = _crm_write(c, d, sender, sent_at, edited)
+                    delivery = mock_send(draft_id, sender, c)
+                    approval.set_sent(c, draft_id)
+                except CRMUnavailable as e:
+                    c.rollback()
+                    outcome = {"status": "crm_unavailable", "message": f"the CRM is down ({e}). The email was NOT sent and NOT logged; "
+                                                                      "it stays APPROVED and can be retried."}
+                except Exception:
+                    c.rollback()
+                    raise
+                else:
+                    outcome = {"status": "sent", "crm_row_id": crm_id, "sent_at": sent_at, "file": delivery["path"],
+                               "edited": edited, "duplicate_suppressed": delivery["duplicate"]}
     thought = {"sent": "mock-send the approved email and log it in the CRM",
                "already_sent": "duplicate send ignored (the email was already sent and logged)",
-               "limit_reached": "daily sending limit reached; the email was not sent"}[outcome["status"]]
+               "limit_reached": "daily sending limit reached; the email was not sent",
+               "crm_unavailable": "the CRM is down: nothing was sent or logged, the email stays APPROVED"}[outcome["status"]]
     log_step(d["run_id"], thought, "send_email", {"draft_id": draft_id, "company": d["company"], "sender": sender}, outcome)
     return outcome
 
