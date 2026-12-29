@@ -16,7 +16,7 @@ class Tee:
             s.flush()
 
 
-suite = unittest.defaultTestLoader.loadTestsFromNames(["test_task6", "test_task7"])
+suite = unittest.defaultTestLoader.loadTestsFromNames(["test_task6", "test_task7", "test_task8"])
 with open("test_report.md", "w", encoding="utf-8") as f:
     f.write(f"# Test report\n\nRun on {datetime.datetime.now():%Y-%m-%d %H:%M}\n\n```\n")
     result = unittest.TextTestRunner(stream=Tee(sys.stdout, f), verbosity=2).run(suite)
