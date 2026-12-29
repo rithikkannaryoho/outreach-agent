@@ -1,0 +1,12 @@
+Name                    Stmts   Miss  Cover   Missing
+-----------------------------------------------------
+outreach\approval.py      101      0   100%
+outreach\audit.py          30      5    83%   41-45
+outreach\crm.py            88      4    95%   103-104, 119-120
+outreach\guards.py        185      7    96%   141, 175-179, 247, 260
+outreach\prospects.py      32      0   100%
+outreach\risk.py           66      1    98%   17
+-----------------------------------------------------
+TOTAL                     502     17    97%
+
+Safety-related code coverage: 96.6% (target 80%) -> TARGET MET

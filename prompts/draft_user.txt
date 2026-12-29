@@ -1,0 +1,12 @@
+PITCH: {pitch}
+
+Prospect company: {company}
+Industry: {industry}
+Contact: {contact_name}
+
+<research_notes>
+{notes}
+</research_notes>
+
+{ab_instruction}
+{feedback}

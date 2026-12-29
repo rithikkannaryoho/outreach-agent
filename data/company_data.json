@@ -1,0 +1,152 @@
+{
+  "acme": {
+    "company": "Acme",
+    "news": [
+      "Acme wins a large automation contract in Pune",
+      "Acme plans to hire 200 engineers this year"
+    ],
+    "products": [
+      "Factory control systems",
+      "Predictive maintenance software"
+    ],
+    "pain_points": [
+      "Manual follow-up with distributors",
+      "Slow quote-to-order cycle"
+    ]
+  },
+  "zoho": {
+    "company": "Zoho",
+    "news": [
+      "Zoho launches an AI assistant for its CRM",
+      "Zoho opens a new data centre in Chennai"
+    ],
+    "products": [
+      "Zoho CRM",
+      "Zoho Books"
+    ],
+    "pain_points": [
+      "Competing with global CRM vendors",
+      "Onboarding very large enterprise customers"
+    ]
+  },
+  "freshworks": {
+    "company": "Freshworks",
+    "news": [
+      "Freshworks adds AI agents to its support product",
+      "Freshworks expands its sales team in Europe"
+    ],
+    "products": [
+      "Freshdesk",
+      "Freshsales"
+    ],
+    "pain_points": [
+      "Long enterprise sales cycles",
+      "Churn in small-business accounts"
+    ]
+  },
+  "infosys": {
+    "company": "Infosys",
+    "news": [
+      "Infosys announces a new cloud practice",
+      "Infosys partners with a European bank"
+    ],
+    "products": [
+      "Infosys Finacle",
+      "Infosys Topaz"
+    ],
+    "pain_points": [
+      "Pressure on margins in IT services",
+      "Attrition of experienced engineers"
+    ]
+  },
+  "wipro": {
+    "company": "Wipro",
+    "news": [
+      "Wipro restructures its consulting business",
+      "Wipro wins a telecom deal in the US"
+    ],
+    "products": [
+      "Wipro HOLMES",
+      "Cloud migration services"
+    ],
+    "pain_points": [
+      "Slower deal conversion",
+      "Talent retention"
+    ]
+  },
+  "chargebee": {
+    "company": "Chargebee",
+    "news": [
+      "Chargebee launches usage-based billing",
+      "Chargebee opens an office in Chennai"
+    ],
+    "products": [
+      "Subscription billing",
+      "Revenue recognition"
+    ],
+    "pain_points": [
+      "Failed payments causing churn",
+      "Complex pricing for enterprise clients"
+    ]
+  },
+  "razorpay": {
+    "company": "Razorpay",
+    "news": [
+      "Razorpay expands its corporate banking product",
+      "Razorpay hires a new head of enterprise sales"
+    ],
+    "products": [
+      "Payment gateway",
+      "RazorpayX"
+    ],
+    "pain_points": [
+      "Fraud and chargebacks",
+      "Merchant onboarding delays"
+    ]
+  },
+  "postman": {
+    "company": "Postman",
+    "news": [
+      "Postman releases new API governance features",
+      "Postman grows its enterprise team"
+    ],
+    "products": [
+      "Postman API platform",
+      "Postman Flows"
+    ],
+    "pain_points": [
+      "Converting free users to paid teams",
+      "Security reviews slow enterprise deals"
+    ]
+  },
+  "kissflow": {
+    "company": "Kissflow",
+    "news": [
+      "Kissflow ships a low-code builder update",
+      "Kissflow signs partners in the Middle East"
+    ],
+    "products": [
+      "Kissflow Work Platform",
+      "Kissflow Process"
+    ],
+    "pain_points": [
+      "Standing out from larger low-code vendors",
+      "Long trial-to-purchase time"
+    ]
+  },
+  "darwinbox": {
+    "company": "Darwinbox",
+    "news": [
+      "Darwinbox raises new funding for expansion",
+      "Darwinbox adds an AI recruiting assistant"
+    ],
+    "products": [
+      "Darwinbox HCM",
+      "Darwinbox Recruitment"
+    ],
+    "pain_points": [
+      "Integrating with legacy payroll systems",
+      "High demand for custom reports"
+    ]
+  }
+}
