@@ -6,3 +6,7 @@ __pycache__/
 *.db
 outbox/
 test_outbox/
+data_attack/
+tmp_guard/
+test_outbox/
+test_task7_outbox/

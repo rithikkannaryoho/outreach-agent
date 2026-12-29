@@ -21,13 +21,16 @@ def mask(obj):
 
 
 def log_step(run_id, thought, action, action_input, observation, tokens=0):
-    """Schema: run_id, timestamp, step, thought, action, action_input, observation, tokens. The step number is automatic."""
+    """Schema: run_id, timestamp, step, thought, action, action_input, observation, tokens.
+    The step number is computed inside the INSERT itself, so concurrent writers never get the same number."""
     with conn() as c:
-        step = c.execute("SELECT COALESCE(MAX(step), -1) + 1 FROM audit_log WHERE run_id=?", (run_id,)).fetchone()[0]
-        c.execute("INSERT INTO audit_log (run_id, timestamp, step, thought, action, action_input, observation, tokens) "
-                  "VALUES (?,?,?,?,?,?,?,?)",
-                  (run_id, now(), step, mask(thought or ""), action,
-                   json.dumps(mask(action_input), ensure_ascii=False), json.dumps(mask(observation), ensure_ascii=False), tokens))
+        cur = c.execute(
+            "INSERT INTO audit_log (run_id, timestamp, step, thought, action, action_input, observation, tokens) "
+            "VALUES (?, ?, (SELECT COALESCE(MAX(step), -1) + 1 FROM audit_log WHERE run_id = ?), ?, ?, ?, ?, ?)",
+            (run_id, now(), run_id, mask(thought or ""), action,
+             json.dumps(mask(action_input), ensure_ascii=False),
+             json.dumps(mask(observation), ensure_ascii=False), int(tokens or 0)))
+        step = c.execute("SELECT step FROM audit_log WHERE id = ?", (cur.lastrowid,)).fetchone()[0]
     return step
 
 
